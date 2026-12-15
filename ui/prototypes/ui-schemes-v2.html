@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BJEmby 对客 UI v2 四方案原型</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif}
+body{font-family:var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* 工具条 */
+.toolbar{position:sticky;top:0;z-index:99;background:#111827;color:#e5e7eb;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.toolbar b{font-size:14px;margin-right:4px}
+.tbtn{border:1px solid #374151;background:#1f2937;color:#d1d5db;padding:7px 12px;border-radius:999px;cursor:pointer;font:inherit;transition:all .15s}
+.tbtn:hover{border-color:#6b7280;color:#fff}.tbtn:active{transform:scale(.96)}
+.tbtn.on{background:#0097c8;border-color:#0097c8;color:#fff;font-weight:600}
+.spec{background:#0b1220;color:#93c5fd;padding:8px 14px;font-size:12.5px;line-height:1.7}
+/* 主题变量 */
+#app{min-height:100vh;background:var(--bg);color:var(--tx);transition:background .3s,color .3s}
+#app[data-t="a"]{--bg:#0d1526;--bg2:#101826;--card:#16213a;--card2:#1b2a4a;--tx:#eef4ff;--mut:#9db2d0;--line:#24365e;--acc:#0097c8;--acc2:#54d94e;--btnTx:#fff;--rad:16px;--shadow:0 10px 30px rgba(0,0,0,.35)}
+#app[data-t="b"]{--bg:#0a0a0c;--bg2:#101014;--card:#17171d;--card2:#1f1f27;--tx:#f5f5f7;--mut:#a1a1aa;--line:#26262f;--acc:#e50914;--acc2:#f5c518;--btnTx:#fff;--rad:10px;--shadow:0 12px 32px rgba(0,0,0,.55)}
+#app[data-t="c"]{--bg:#f4f7fb;--bg2:#ffffff;--card:#ffffff;--card2:#eef4fb;--tx:#14213d;--mut:#5b6b82;--line:#dde6f2;--acc:#0077b6;--acc2:#00a86b;--btnTx:#fff;--rad:18px;--shadow:0 8px 24px rgba(20,50,90,.08)}
+#app[data-t="d"]{--bg:#1a1033;--bg2:rgba(255,255,255,.06);--card:rgba(255,255,255,.09);--card2:rgba(255,255,255,.14);--tx:#f4f0ff;--mut:#c4b5e8;--line:rgba(255,255,255,.18);--acc:#8b5cf6;--acc2:#ec4899;--btnTx:#fff;--rad:22px;--shadow:0 12px 36px rgba(0,0,0,.35)}
+#app[data-t="d"]{background:linear-gradient(135deg,#1a1033,#2d1b4e 45%,#0f2a4a)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+/* 导航 */
+nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.02em;margin-right:14px;cursor:pointer}
+.logo i{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px;font-weight:800}
+.logo small{display:block;font-size:10px;font-weight:600;letter-spacing:.18em;color:var(--mut)}
+.nlink{padding:9px 14px;border-radius:999px;color:var(--mut);cursor:pointer;font-size:15px;font-weight:500;transition:all .15s;border:1px solid transparent;background:none;font-family:inherit}
+.nlink:hover{color:var(--tx);background:var(--card2)}.nlink:active{transform:scale(.96)}
+.nlink.on{color:var(--tx);background:var(--card);border-color:var(--line);font-weight:700}
+.sp{flex:1}
+/* 按钮与点击反馈规范 */
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:600;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--btnTx);transition:transform .12s,filter .15s,box-shadow .15s;box-shadow:var(--shadow)}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn:active{transform:scale(.96)}
+.btn:focus-visible,.nlink:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.65;cursor:wait;transform:none}
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chip{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer;font:inherit;font-size:14px;font-weight:500;transition:all .15s}
+.chip:hover{color:var(--tx);border-color:var(--acc)}.chip:active{transform:scale(.95)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+/* 排版阶梯: H1 40/800 H2 26/700 H3 18/700 正文15/400 次要13.5 */
+h1{font-size:40px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+h2{font-size:26px;font-weight:700;margin:36px 0 16px}
+h3{font-size:18px;font-weight:700}
+p{font-size:15px;line-height:1.75;color:var(--mut)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--acc);text-transform:uppercase}
+.hero{padding:52px 0 8px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.hero .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;margin-top:30px}.stats b{font-size:22px;display:block}.stats span{font-size:13px;color:var(--mut)}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:20px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
+.card.hoverable:hover{transform:translateY(-3px);border-color:var(--acc)}
+.poster{aspect-ratio:2/3;border-radius:12px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:700;font-size:15px;cursor:pointer;transition:transform .2s;position:relative;overflow:hidden}
+.poster:hover{transform:scale(1.04)}.poster:active{transform:scale(.98)}
+.poster small{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.price{font-size:34px;font-weight:800}.price small{font-size:14px;color:var(--mut);font-weight:500}
+.feat{list-style:none;margin:14px 0;font-size:14.5px;line-height:2;color:var(--mut)}.feat li:before{content:"✓ ";color:var(--acc2);font-weight:800}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card2);color:var(--acc)}
+input,select{width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit;font-size:15px;transition:border-color .15s}
+input:focus{border-color:var(--acc);outline:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.skel{border-radius:12px;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:sk 1.2s infinite;aspect-ratio:2/3}
+@keyframes sk{to{background-position:-200% 0}}
+.steps{display:flex;gap:0;margin:22px 0}.step{flex:1;text-align:center;font-size:13.5px;color:var(--mut);position:relative;padding-top:34px}
+.step i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+.step.done{color:var(--tx);font-weight:600}.step.done i{background:var(--acc);color:#fff;border-color:var(--acc)}
+.faq{border:1px solid var(--line);border-radius:var(--rad);margin-bottom:10px;background:var(--card);overflow:hidden}
+.faq button{width:100%;text-align:left;background:none;border:none;color:var(--tx);font:inherit;font-size:15.5px;font-weight:600;padding:16px 20px;cursor:pointer;display:flex;justify-content:space-between}
+.faq .a{display:none;padding:0 20px 16px}.faq.open .a{display:block}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.ok{background:#22c55e}.warn{background:#f59e0b}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13.5px;display:flex;gap:18px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);background:#111827;color:#fff;padding:13px 22px;border-radius:999px;font-size:14.5px;font-weight:600;z-index:200;transition:transform .3s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 14px 40px rgba(0,0,0,.4);max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:150;padding:18px}
+#modal.show{display:grid}.mbox{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:20px;padding:28px;max-width:420px;width:100%;animation:pop .22s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+@media(max-width:860px){.hero{grid-template-columns:1fr}h1{font-size:31px}.g3,.g4{grid-template-columns:1fr 1fr}.g6{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.g3,.g4{grid-template-columns:1fr}.g6{grid-template-columns:repeat(3,1fr);gap:10px}.wrap{padding:0 14px 48px}.nlink{padding:8px 10px;font-size:14px}}
+</style></head><body>
+<div class="toolbar"><b>BJEmby UI v2</b><span id="themes"></span><span style="flex:1"></span><span id="pages"></span></div>
+<div class="spec" id="spec"></div>
+<div id="app" data-t="a"><div class="wrap" id="main"></div></div>
+<div id="toast"></div><div id="modal"></div>
+<script>
+const THEMES={a:["A 品牌深蓝","深蓝 #101826 + logo 蓝绿渐变，中文无衬线，圆角16。字体栈 PingFang/微软雅黑/Noto Sans SC；阶梯 H1 40/800 · H2 26/700 · 正文15/1.75。参考 Jellyseerr 海报墙 + ElegantFin 圆角卡片。"],
+b:["B 流媒体暗黑","近黑底 + 红色强调，大海报、强对比，Netflix/Disney+ 式。参考 JellyFlix/NetFin。标题更粗更紧，正文15px，按钮胶囊强反馈。"],
+c:["C 浅色清爽","白底 + 蓝绿单主色，大留白，Apple/MediaTidy 式干净可信。参考 shadcn-admin 字体阶梯与按钮状态。白天转化与可读性最好。"],
+d:["D 玻璃拟态","紫蓝渐变背景 + 毛玻璃卡片，年轻潮流。参考 Emby Home Swiper 的 Cyber-Glass 与 JavdbEmbySkin 毛玻璃主题。注意低端机性能。"]};
+const PAGES=[["home","首页"],["plans","观影套餐"],["library","影视库"],["discover","订阅找片"],["guide","使用教程"],["status","服务状态"],["claim","领取卡密"]];
+let T="a",P="home",planFilter="all",libCat="全部",libLoading=false;
+const posters=[["星际穿越","#1e3a5f,#0097c8"],["沙丘2","#7c4a12,#d97706"],["繁花","#4a1030,#be185d"],["三体","#0f2a1d,#059669"],["奥本海默","#3f1d0a,#ea580c"],["流浪地球2","#172554,#2563eb"],["漫长的季节","#365314,#65a30d"],["狂飙","#450a0a,#dc2626"],["封神","#713f12,#ca8a04"],["热辣滚烫","#831843,#ec4899"],["年会不能停","#164e63,#0891b2"],["周处除三害","#1c1917,#78716c"]];
+const poster=(p,i)=>`<div class="poster" style="background:linear-gradient(160deg,${p[1]})" onclick="toast('《${p[0]}》详情（原型演示）')"><small>${i%3==0?"4K 杜比":i%3==1?"HDR":"全景声"}</small>${p[0]}</div>`;
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400)}
+function loadingBtn(el,txt,done){if(el.disabled)return;const old=el.innerHTML;el.disabled=true;el.innerHTML='<span class="spin"></span>'+txt;setTimeout(()=>{el.disabled=false;el.innerHTML=old;done&&done()},950)}
+function modal(html){const m=document.getElementById("modal");m.innerHTML=`<div class="mbox">${html}</div>`;m.classList.add("show");m.onclick=e=>{if(e.target===m)m.classList.remove("show")}}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+const nav=()=>`<nav><div class="logo" onclick="go('home')"><i>BJ</i><span>BJEmby<small>BJ EMBY · 4K CINEMA</small></span></div>
+${PAGES.map(p=>`<button class="nlink ${P===p[0]?"on":""}" onclick="go('${p[0]}')">${p[1]}</button>`).join("")}
+<span class="sp"></span><button class="btn ghost" onclick="toast('用户中心为外链（NextEmby），原型不跳转')">用户中心</button></nav>`;
+const foot=()=>`<footer><span>BJEmby · 让好影像融入生活</span><span>4K 原盘 / 杜比视界 / 全景声</span><span style="flex:1"></span><span>价格与海报为原型占位示例</span></footer>`;
+const V={
+home:()=>`<section class="hero"><div><div class="eyebrow">Your Cinema, Anytime.</div>
+<h1 style="margin:14px 0">把大银幕，<br>搬回家里。</h1>
+<p>4K 原盘、杜比视界与全景声，为好电影留一盏灯。<br>从今晚开始，拥有属于你的私人影院。</p>
+<div class="cta"><button class="btn" onclick="go('plans')">查看观影套餐</button><button class="btn ghost" onclick="go('library')">逛逛影视库</button></div>
+<div class="stats"><div><b>4K</b><span>原盘画质</span></div><div><b>多端</b><span>电视/手机/平板</span></div><div><b>秒发</b><span>卡密兑换即看</span></div></div></div>
+<div class="grid g3">${posters.slice(0,6).map(poster).join("")}</div></section>
+<h2>本周热门</h2><div class="grid g6">${posters.slice(0,6).map(poster).join("")}</div>
+<h2>三步开始观影</h2><div class="grid g3">${[["1 选套餐","按你有没有 115 网盘选对应套餐"],["2 下单付款","闲鱼下单或网页付款，订单自动登记"],["3 领取兑换","领取卡密到用户中心兑换，即开即看"]].map(s=>`<div class="card hoverable"><h3>${s[0]}</h3><p style="margin-top:8px">${s[1]}</p></div>`).join("")}</div>`,
+plans:()=>{const plans=[["试用天卡","own","¥9","/ 天"],["自备115月卡","own","¥29","/ 月"],["自备115年卡","own","¥199","/ 年"],["免网盘试用","none","¥15","/ 天"],["免网盘月卡","none","¥49","/ 月"],["免网盘年卡","none","¥399","/ 年"]];
+const list=plans.filter(p=>planFilter==="all"||p[1]===planFilter);
+return `<h2 style="margin-top:34px">观影套餐</h2><p>价格为占位示例，以实际上架为准。</p>
+<div class="row" style="margin:18px 0">${[["all","全部套餐"],["own","我有 115 网盘"],["none","我没有网盘"]].map(f=>`<button class="chip ${planFilter===f[0]?"on":""}" onclick="planFilter='${f[0]}';render()">${f[1]}</button>`).join("")}</div>
+<div class="grid g3">${list.map(p=>`<div class="card hoverable">${p[0].includes("月卡")?'<span class="badge">推荐</span>':""}<h3 style="margin:8px 0">${p[0]}</h3><div class="price">${p[2]}<small> ${p[3]}</small></div>
+<ul class="feat"><li>4K 原盘 / 杜比视界</li><li>多端通用</li><li>${p[1]==="own"?"自备 115 账号":"免网盘均衡池"}</li></ul>
+<button class="btn" style="width:100%;justify-content:center" onclick="buy('${p[0]}')">选择此套餐</button></div>`).join("")}</div>
+<div class="card" style="margin-top:18px"><h3>购买必看</h3><p style="margin-top:8px">下单后到「领取卡密」页凭订单号领取，再到用户中心兑换。套餐时长从兑换起算。</p></div>`},
+library:()=>`<h2 style="margin-top:34px">影视库</h2>
+<div class="row"><input id="q" placeholder="搜索片名…" style="flex:1;min-width:200px"><button class="btn" onclick="searchLib(this)">搜索</button></div>
+<div class="row" style="margin:16px 0">${["全部","电影","剧集","动漫","纪录片","最新入库"].map(c=>`<button class="chip ${libCat===c?"on":""}" onclick="libCat='${c}';render()">${c}</button>`).join("")}</div>
+${libLoading?`<div class="grid g6">${"<div class='skel'></div>".repeat(6)}</div><p style="margin-top:14px">正在读取媒体库…（骨架屏演示）</p>`
+:`<div class="grid g6">${posters.map(poster).join("")}</div><p style="margin-top:18px">没找到想看的？<a href="#" onclick="go('discover');return false" style="color:var(--acc);font-weight:700">去订阅找片 →</a></p>`}`,
+discover:()=>`<h2 style="margin-top:34px">订阅找片</h2><p>搜不到的片子提交订阅，入库后自动通知。</p>
+<div class="row" style="margin:18px 0"><input placeholder="输入片名搜索可订阅影片…" style="flex:1;min-width:200px"><button class="btn" onclick="loadingBtn(this,'搜索中…',()=>toast('已找到 3 部可订阅影片（示例）'))">搜索</button></div>
+<div class="grid g3">${posters.slice(0,3).map((p,i)=>`<div class="card hoverable">${poster(p,i)}<h3 style="margin:12px 0 6px">${p[0]}</h3><button class="btn ghost" style="width:100%;justify-content:center" onclick="loadingBtn(this,'提交中…',()=>toast('已订阅《${p[0]}》，入库后通知你'))">想看 / 订阅</button></div>`).join("")}</div>
+<h2>我的订阅</h2><div class="grid g3">${[["沙丘2","追更中","ok"],["三体","审核中","warn"],["繁花","已入库","ok"]].map(s=>`<div class="card"><h3>${s[0]}</h3><p style="margin-top:8px"><span class="dot ${s[2]}"></span> ${s[1]}</p></div>`).join("")}</div>`,
+guide:()=>`<h2 style="margin-top:34px">使用教程</h2>
+<div class="row" style="margin-bottom:18px">${["选套餐","下单付款","领取兑换","推荐软件","常见问题"].map((c,i)=>`<button class="chip ${i===0?"on":""}" onclick="toast('定位到「${c}」章节（原型演示）')">${c}</button>`).join("")}</div>
+<div class="grid g3">${[["1 选套餐","有 115 选自备版，没有选免网盘版"],["2 下单付款","闲鱼/网页下单，保留订单号"],["3 领取兑换","领取卡密→用户中心兑换→登录观影"]].map(s=>`<div class="card hoverable"><h3>${s[0]}</h3><p style="margin-top:8px">${s[1]}</p></div>`).join("")}</div>
+<h2>推荐软件</h2><div class="grid g4">${["Infuse","VidHub","Emby 客户端","网页播放"].map(a=>`<div class="card hoverable"><h3>${a}</h3><p style="margin:8px 0">电视/手机均可</p><button class="btn ghost" onclick="toast('${a} 下载入口（原型演示）')">下载</button></div>`).join("")}</div>
+<h2>常见问题</h2>${[["兑换后多久生效？","兑换即生效，重新登录客户端即可。"],["可以几台设备同时看？","以套餐说明为准，多端通用。"],["片子找不到怎么办？","到订阅找片提交，入库后通知。"]].map(f=>`<div class="faq"><button onclick="this.parentElement.classList.toggle('open')">${f[0]}<span>＋</span></button><div class="a"><p>${f[1]}</p></div></div>`).join("")}`,
+status:()=>`<h2 style="margin-top:34px">服务状态</h2>
+<div class="row" style="margin-bottom:16px"><button class="btn" onclick="loadingBtn(this,'检测中…',()=>toast('状态已重新读取，探针时间以服务端为准'))">重新检测</button><span class="badge">示例数据</span></div>
+<div class="grid g3">${[["CDN 线路","38ms","正常","ok"],["源站","—","待接入","warn"],["线路机","62ms","正常","ok"]].map(s=>`<div class="card hoverable"><h3>${s[0]}</h3><div class="price" style="margin:10px 0">${s[1]}</div><p><span class="dot ${s[3]}"></span> ${s[2]}</p></div>`).join("")}</div>
+<div class="card" style="margin-top:16px"><h3>怎么看延迟</h3><p style="margin-top:8px">100ms 内流畅，100–300ms 可看 4K 需缓冲，超过 300ms 建议换线路或时段。</p></div>`,
+claim:()=>`<h2 style="margin-top:34px">领取卡密</h2>
+<div class="steps">${["订单已登记","付款核对","生成卡密","用户中心兑换"].map((s,i)=>`<div class="step ${i<1?"done":""}"><i>${i<1?"✓":i+1}</i>${s}</div>`).join("")}</div>
+<div class="card" style="max-width:560px"><h3>订单查询</h3><p style="margin:8px 0 14px">输入闲鱼订单号或网页订单凭证领取卡密。</p>
+<input id="oid" placeholder="订单号 / 凭证"><div class="row" style="margin-top:14px">
+<button class="btn" onclick="claim(this)">查看我的卡密</button></div>
+<div id="cardOut"></div></div>
+<p style="margin-top:16px">卡密请妥善保管，兑换后到用户中心登录观影。</p>`};
+function buy(name){modal(`<h3>登记购买 · ${name}</h3><p style="margin:12px 0">原型演示弹窗：正式版这里是网页付款 / 闲鱼已下单登记表单。</p><div class="row"><button class="btn" onclick="closeModal();toast('已登记（原型演示），请到领取卡密页查询')">确认登记</button><button class="btn ghost" onclick="closeModal()">取消</button></div>`)}
+function searchLib(el){libLoading=true;render();setTimeout(()=>{libLoading=false;render();toast("搜索完成（骨架屏演示）")},1100)}
+function claim(el){const v=document.getElementById("oid").value.trim();if(!v){toast("先输入订单号再查询");document.getElementById("oid").focus();return}
+loadingBtn(el,"核对中…",()=>{document.getElementById("cardOut").innerHTML=`<div class="card" style="margin-top:16px"><span class="badge">示例卡密</span><h3 style="margin:10px 0;letter-spacing:.06em">BJEMBY-XXXX-XXXX-XXXX</h3><button class="btn ghost" onclick="toast('卡密已复制（原型演示）')">复制卡密</button></div>`;toast("卡密已生成")})}
+function go(p){P=p;render();window.scrollTo({top:0,behavior:"smooth"})}
+function render(){document.getElementById("app").dataset.t=T;
+document.getElementById("themes").innerHTML=Object.keys(THEMES).map(k=>`<button class="tbtn ${T===k?"on":""}" onclick="T='${k}';render()">${THEMES[k][0]}</button>`).join(" ");
+document.getElementById("pages").innerHTML=PAGES.map(p=>`<button class="tbtn ${P===p[0]?"on":""}" onclick="go('${p[0]}')">${p[1]}</button>`).join(" ");
+document.getElementById("spec").textContent=THEMES[T][1]+" 点击反馈：hover 上浮/提亮 · active 按压缩小 · loading 转圈禁用 · toast 底部提示 · 骨架屏 · 焦点描边。";
+document.getElementById("main").innerHTML=nav()+V[P]()+foot()}
+render();
+</script></body></html>

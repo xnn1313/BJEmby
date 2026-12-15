@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BJEmby 对客页面 UI 方案原型（全页面）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;transition:background .3s,color .3s}
+  a{text-decoration:none;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  img{max-width:100%}
+
+  /* ===== 原型工具条（非页面本身）：方案 + 页面切换 ===== */
+  .switcher{position:sticky;top:0;z-index:99;background:#1c1c22;color:#eee;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:14px}
+  .switcher b{margin-right:4px}
+  .switcher button{border:1px solid #555;background:transparent;color:#eee;border-radius:999px;padding:6px 16px;cursor:pointer;font-size:14px}
+  .switcher button.on{background:#fff;color:#111;border-color:#fff;font-weight:700}
+  .switcher .note{opacity:.65;font-size:12px;width:100%;text-align:center}
+  .switcher .sep{width:1px;height:22px;background:#444;margin:0 4px}
+  .switcher .pg button{padding:5px 12px;font-size:13px}
+  .switcher .pg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+
+  /* ===== 通用结构（变量驱动） ===== */
+  .page{background:var(--bg);color:var(--ink);min-height:100vh}
+  .view{display:none}
+  .view.on{display:block}
+  nav{display:flex;align-items:center;gap:28px;padding:18px 0;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:.02em;cursor:pointer}
+  .logo .mark{width:34px;height:34px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:15px;flex:none}
+  .logo small{display:block;font-size:10px;font-weight:600;letter-spacing:.18em;color:var(--muted)}
+  .navlinks{display:flex;gap:22px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+  .navlinks a{cursor:pointer}
+  .navlinks a:hover,.navlinks a.on{color:var(--ink);font-weight:700}
+  .nav-cta{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .btn{display:inline-block;padding:10px 22px;border-radius:var(--btn-r);font-weight:700;font-size:15px;cursor:pointer;border:1px solid transparent;text-align:center;background:transparent;color:inherit;font-family:inherit}
+  .btn-pri{background:var(--grad);color:#fff}
+  .btn-ghost{border-color:var(--line);color:var(--ink)}
+  .btn-sm{padding:7px 16px;font-size:14px}
+
+  .hero{padding:56px 0 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+  .eyebrow{letter-spacing:.32em;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:18px}
+  h1{font-size:clamp(38px,6vw,64px);line-height:1.15;font-weight:800;font-family:var(--h-font)}
+  h1 .hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin:22px 0 28px;color:var(--muted);font-size:17px;max-width:30em}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .badge{font-size:13px;padding:5px 13px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .posters{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .poster{aspect-ratio:2/3;border-radius:var(--card-r);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px;color:#fff;font-weight:700;font-size:15px;box-shadow:var(--shadow)}
+  .poster small{display:block;font-weight:400;font-size:11px;opacity:.85;letter-spacing:.1em}
+  .posters .poster:nth-child(2){transform:translateY(18px)}
+  .p1{background:linear-gradient(160deg,#123a6d,#0097c8 60%,#54d94e)}
+  .p2{background:linear-gradient(160deg,#3b1155,#8e2a8f 55%,#e85d75)}
+  .p3{background:linear-gradient(160deg,#5c2e0a,#c96a1b 55%,#f2c14e)}
+  .p4{background:linear-gradient(160deg,#06281f,#0a7c66 55%,#7fe0c3)}
+  .p5{background:linear-gradient(160deg,#1a1a2e,#3d4e9e 55%,#9db4ff)}
+  .p6{background:linear-gradient(160deg,#4a0e12,#a31621 55%,#f08a4b)}
+  .p7{background:linear-gradient(160deg,#233,#5a6b7a 55%,#c8d6e0)}
+  .p8{background:linear-gradient(160deg,#2d1b4e,#6d3bd1 55%,#b18cff)}
+
+  section{padding:44px 0}
+  .sec-head{margin-bottom:26px}
+  .sec-head .eyebrow{margin-bottom:8px}
+  h2{font-size:clamp(26px,4vw,36px);font-weight:800;font-family:var(--h-font)}
+  .sec-head p{color:var(--muted);margin-top:8px}
+  .page-head{padding:48px 0 8px}
+  .page-head h1{font-size:clamp(32px,5vw,50px)}
+  .page-head p{color:var(--muted);margin-top:12px;max-width:42em}
+
+  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);padding:24px;box-shadow:var(--shadow)}
+  .qcard .ic{font-size:22px;margin-bottom:12px;width:44px;height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center}
+  .qcard h3{font-size:18px;margin-bottom:6px}
+  .qcard p{color:var(--muted);font-size:14px}
+  .qcard .go{color:var(--accent);font-weight:700;font-size:14px;margin-top:14px;display:inline-block;cursor:pointer}
+
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .filters button{padding:8px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:15px;font-family:inherit}
+  .filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .plan.hot{border:2px solid var(--accent);position:relative}
+  .plan .tag{position:absolute;top:-13px;left:22px;background:var(--grad);color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:999px}
+  .plan h3{font-size:18px}
+  .plan .mode{color:var(--muted);font-size:13px;margin:4px 0 16px}
+  .price{font-size:36px;font-weight:800}
+  .price small{font-size:14px;color:var(--muted);font-weight:400}
+  .plan ul{list-style:none;margin:18px 0 24px;color:var(--muted);font-size:14px;display:grid;gap:8px}
+  .plan ul li::before{content:"✓ ";color:var(--accent);font-weight:700}
+  .plan .btn{margin-top:auto}
+  .plan-note{margin-top:18px;color:var(--muted);font-size:13px;background:var(--chip);border-radius:12px;padding:14px 18px}
+
+  .wall{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);padding:26px;box-shadow:var(--shadow)}
+  .step .num{font-size:34px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .step h3{margin:10px 0 6px;font-size:18px}
+  .step p{color:var(--muted);font-size:14px}
+
+  .redeem{background:var(--redeem-bg);border:1px solid var(--line);border-radius:calc(var(--card-r) + 6px);padding:36px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+  .redeem h2{font-size:26px}
+  .redeem p{color:var(--muted);margin-top:6px}
+  .redeem-form{display:flex;gap:10px;flex-wrap:wrap}
+  .redeem-form input{padding:12px 16px;border-radius:var(--btn-r);border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;min-width:min(260px,100%);font-family:inherit}
+  footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin-top:20px}
+  footer .flinks{display:flex;gap:20px;flex-wrap:wrap}
+  footer .flinks a{cursor:pointer}
+
+  /* ===== 子页通用组件 ===== */
+  .searchbar{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 20px}
+  .searchbar input{flex:1 1 240px;padding:13px 18px;border-radius:var(--btn-r);border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-family:inherit;min-width:0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .chips button{padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:14px;font-family:inherit}
+  .chips button.on{background:var(--grad);color:#fff;border-color:transparent;font-weight:700}
+  .grid-wall{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+  .mitem .poster{margin-bottom:10px}
+  .mitem h4{font-size:15px;line-height:1.35}
+  .mitem .meta{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .mitem .acts{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .mini{font-size:12.5px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);cursor:pointer;background:transparent;font-family:inherit}
+  .mini.pri{background:var(--grad);color:#fff;border-color:transparent;font-weight:700}
+  .rows{display:grid;gap:12px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);padding:18px 22px;box-shadow:var(--shadow);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .row .thumb{width:52px;height:72px;border-radius:8px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+  .row .main{flex:1 1 200px;min-width:0}
+  .row h4{font-size:16px}
+  .row .meta{color:var(--muted);font-size:13px;margin-top:3px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;font-weight:700;white-space:nowrap}
+  .pill.ok{background:rgba(84,217,78,.16);color:#3fae4a}
+  .pill.wait{background:rgba(242,193,78,.18);color:#b8860b}
+  .pill.info{background:var(--chip);color:var(--muted)}
+  body[data-scheme="a"] .pill.ok{color:#54d94e}
+  body[data-scheme="c"] .pill.ok{color:#a8d86a}
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);padding:24px;box-shadow:var(--shadow)}
+  .stat .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#54d94e;margin-right:8px}
+  .stat h3{font-size:17px;display:flex;align-items:center}
+  .stat .big{font-size:32px;font-weight:800;margin:12px 0 2px}
+  .stat p{color:var(--muted);font-size:13.5px}
+  .stat .bar{height:8px;border-radius:99px;background:var(--chip);margin-top:16px;overflow:hidden}
+  .stat .bar i{display:block;height:100%;background:var(--grad);border-radius:99px}
+  .guide-sec{background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);padding:28px;box-shadow:var(--shadow);margin-bottom:16px}
+  .guide-sec h3{font-size:20px;margin-bottom:12px;font-family:var(--h-font)}
+  .guide-sec p,.guide-sec li{color:var(--muted);font-size:15px}
+  .guide-sec ol{margin:8px 0 0 20px;display:grid;gap:8px}
+  .clients{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+  .client{border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .client .ic{font-size:26px;margin-bottom:8px}
+  .client h4{font-size:15px}
+  .client p{font-size:12.5px}
+  details{border-top:1px solid var(--line);padding:14px 0}
+  details summary{cursor:pointer;font-weight:700;font-size:15.5px}
+  details p{margin-top:8px}
+  .claim-wrap{max-width:720px;margin:0 auto}
+  .claim-card{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--card-r) + 6px);padding:36px;box-shadow:var(--shadow)}
+  .claim-card h2{font-size:26px;text-align:center}
+  .claim-card>p{color:var(--muted);text-align:center;margin:8px 0 26px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+  .field input{width:100%;padding:13px 16px;border-radius:var(--btn-r);border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-family:inherit}
+  .claim-card .btn{width:100%;padding:14px}
+  .progress{display:flex;justify-content:space-between;margin:30px 0 6px;position:relative;text-align:center}
+  .progress::before{content:"";position:absolute;top:15px;left:12%;right:12%;height:2px;background:var(--line)}
+  .pstep{position:relative;flex:1;font-size:13px;color:var(--muted)}
+  .pstep i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 8px;border-radius:50%;background:var(--chip);border:1px solid var(--line);font-style:normal;font-weight:800;position:relative;z-index:1}
+  .pstep.done{color:var(--ink);font-weight:700}
+  .pstep.done i{background:var(--grad);color:#fff;border-color:transparent}
+  .keybox{margin-top:24px;background:var(--chip);border:1px dashed var(--line);border-radius:14px;padding:20px;text-align:center}
+  .keybox code{font-size:18px;font-weight:800;letter-spacing:.06em;word-break:break-all}
+  .keybox p{color:var(--muted);font-size:13px;margin:8px 0 14px}
+  .note-box{margin-top:18px;color:var(--muted);font-size:13px;background:var(--chip);border-radius:12px;padding:14px 18px}
+</style>
+<style>
+  /* ===== 方案A 暗色影院 ===== */
+  body[data-scheme="a"]{
+    --bg:#101826;--ink:#eef3fa;--muted:#93a4bc;--card:#16202f;--line:#243248;
+    --accent:#2fc4a7;--grad:linear-gradient(100deg,#0097c8,#54d94e);--chip:#1a2739;
+    --btn-r:12px;--card-r:16px;--h-font:inherit;--shadow:0 18px 40px rgba(0,0,0,.35);
+    --redeem-bg:linear-gradient(120deg,#13253d,#0f2c26);
+  }
+  body[data-scheme="a"] .hero,body[data-scheme="a"] .page-head{background:radial-gradient(720px 380px at 82% 8%,rgba(0,151,200,.28),transparent 65%),radial-gradient(560px 320px at 8% 90%,rgba(84,217,78,.14),transparent 65%)}
+  /* ===== 方案B 浅色极简 ===== */
+  body[data-scheme="b"]{
+    --bg:#f7f8fa;--ink:#14181f;--muted:#6b7280;--card:#fff;--line:#e5e8ee;
+    --accent:#0097c8;--grad:#0097c8;--chip:#eef4f8;
+    --btn-r:999px;--card-r:20px;--h-font:inherit;--shadow:0 6px 24px rgba(20,24,31,.06);
+    --redeem-bg:#fff;
+  }
+  body[data-scheme="b"] h1{font-weight:750;letter-spacing:-.01em}
+  body[data-scheme="b"] .poster{box-shadow:0 10px 28px rgba(20,24,31,.14)}
+  body[data-scheme="b"] .plan.hot{border-width:1.5px}
+  body[data-scheme="b"] .chips button.on{color:#fff}
+  /* ===== 方案C 黑金高级 ===== */
+  body[data-scheme="c"]{
+    --bg:#0c0a08;--ink:#f3ead8;--muted:#a99e86;--card:#15120d;--line:#2e281b;
+    --accent:#c9a227;--grad:linear-gradient(100deg,#9a7b1c,#e8c85a);--chip:#1e1a11;
+    --btn-r:6px;--card-r:10px;--h-font:"Songti SC","STSong","SimSun",serif;
+    --shadow:0 18px 40px rgba(0,0,0,.5);--redeem-bg:linear-gradient(120deg,#1a1509,#100d07);
+  }
+  body[data-scheme="c"] .eyebrow{color:#c9a227}
+  body[data-scheme="c"] h1,body[data-scheme="c"] h2{letter-spacing:.04em}
+  body[data-scheme="c"] .btn-pri,body[data-scheme="c"] .logo .mark,body[data-scheme="c"] .plan .tag,body[data-scheme="c"] .mini.pri,body[data-scheme="c"] .chips button.on,body[data-scheme="c"] .pstep.done i{color:#171205}
+  body[data-scheme="c"] .poster{filter:saturate(.82) contrast(1.05)}
+  body[data-scheme="c"] .hero,body[data-scheme="c"] .page-head{background:radial-gradient(760px 400px at 80% 0%,rgba(201,162,39,.16),transparent 65%)}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;padding-top:36px}
+    .quick,.plans,.steps,.cards3{grid-template-columns:1fr}
+    .wall,.grid-wall{grid-template-columns:repeat(3,1fr)}
+    .clients{grid-template-columns:repeat(2,1fr)}
+    .redeem{grid-template-columns:1fr;padding:26px}
+    .navlinks{display:none}
+    .claim-card{padding:26px 20px}
+    .guide-sec{padding:22px 18px}
+  }
+  @media (max-width:420px){
+    .wall,.grid-wall{grid-template-columns:repeat(2,1fr)}
+    .posters{grid-template-columns:repeat(3,1fr);gap:10px}
+    .poster{padding:10px;font-size:13px}
+    .switcher button{padding:5px 11px;font-size:13px}
+  }
+</style>
+</head>
+<body data-scheme="a">
+
+<div class="switcher">
+  <b>方案</b>
+  <button data-s="a" class="on">A 暗色影院</button>
+  <button data-s="b">B 浅色极简</button>
+  <button data-s="c">C 黑金高级</button>
+  <span class="sep"></span>
+  <span class="pg" id="pageTabs">
+    <button data-p="home" class="on">首页</button>
+    <button data-p="plans">观影套餐</button>
+    <button data-p="library">影视库</button>
+    <button data-p="discover">订阅找片</button>
+    <button data-p="guide">使用教程</button>
+    <button data-p="status">服务状态</button>
+    <button data-p="claim">领取卡密</button>
+  </span>
+  <span class="note">对客全页面原型（对齐现站路由 /、/plans、/library、/discover、/guide、/status、/claim；用户中心为后台配置的外链，不在本壳内）。价格/海报/状态为占位示例，后台 /admin 不动。</span>
+</div>
+
+<div class="page"><div class="wrap">
+  <nav>
+    <a class="logo" data-goto="home"><span class="mark">▶</span><span>BJEmby<small>BJ EMBY · 4K CINEMA</small></span></a>
+    <div class="navlinks" id="navLinks">
+      <a data-goto="plans">观影套餐</a><a data-goto="library">影视库</a><a data-goto="discover">订阅找片</a>
+      <a data-goto="guide">使用教程</a><a data-goto="status">服务状态</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-ghost btn-sm" href="#" onclick="return false" title="现站为后台配置的用户中心外链">用户中心 ↗</a>
+      <a class="btn btn-pri btn-sm" data-goto="claim">领取卡密</a>
+    </div>
+  </nav>
+
+  <!-- ============ 首页 / ============ -->
+  <main class="view on" id="view-home">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">YOUR CINEMA, ANYTIME.</div>
+        <h1>把大银幕，<br><span class="hl">搬回家里。</span></h1>
+        <p class="lead">4K 原盘、杜比视界与全景声，为好电影留一盏灯。从今晚开始，拥有属于你的私人影院。</p>
+        <div class="hero-ctas">
+          <a class="btn btn-pri" data-goto="plans">探索观影套餐</a>
+          <a class="btn btn-ghost" data-goto="library">逛逛影视库</a>
+        </div>
+        <div class="badges"><span class="badge">原盘 · RE / REMUX</span><span class="badge">多线路支持</span><span class="badge">自备网盘 / 免网盘</span></div>
+      </div>
+      <div class="posters" aria-label="本周热门海报占位">
+        <div class="poster p1"><div><small>本周热门</small>星际漫游</div></div>
+        <div class="poster p2"><div><small>本周热门</small>霓虹都市</div></div>
+        <div class="poster p3"><div><small>本周热门</small>大漠孤烟</div></div>
+      </div>
+    </header>
+    <section>
+      <div class="sec-head"><div class="eyebrow">快捷入口</div><h2>今晚，从哪部开始</h2></div>
+      <div class="quick">
+        <div class="qcard"><div class="ic">🎬</div><h3>影视库</h3><p>浏览影视库，发现感兴趣的电影与剧集。先查片，再决定购买。</p><a class="go" data-goto="library">逛逛影视库 →</a></div>
+        <div class="qcard"><div class="ic">🔍</div><h3>订阅与找片</h3><p>搜索想看的影片，提交申请或连接用户中心订阅，更新第一时间知道。</p><a class="go" data-goto="discover">订阅找片 →</a></div>
+        <div class="qcard"><div class="ic">📡</div><h3>服务状态</h3><p>每一条线路，都有状态。查看 CDN 响应、源站与线路机监测。</p><a class="go" data-goto="status">查看服务状态 →</a></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec-head"><div class="eyebrow">影视库 · 本周热门</div><h2>发现一部好电影</h2><p>海报为占位示例，正式版接片库真实海报轮播。</p></div>
+      <div class="wall">
+        <div class="poster p4"><div><small>剧集</small>山海之间</div></div>
+        <div class="poster p5"><div><small>电影</small>深蓝回响</div></div>
+        <div class="poster p6"><div><small>电影</small>烈火长街</div></div>
+        <div class="poster p2"><div><small>动漫</small>云端信使</div></div>
+        <div class="poster p1"><div><small>电影</small>星际漫游</div></div>
+        <div class="poster p3"><div><small>纪录片</small>大地诗篇</div></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec-head"><div class="eyebrow">使用教程</div><h2>三步，开启你的影院</h2></div>
+      <div class="steps">
+        <div class="step"><div class="num">01</div><h3>选择合适套餐</h3><p>根据是否自备 115 网盘，选择试用、月卡或年卡。</p></div>
+        <div class="step"><div class="num">02</div><h3>付款后领取卡密</h3><p>等待到账确认，在订单页获取你的专属卡密，每单一张。</p></div>
+        <div class="step"><div class="num">03</div><h3>兑换，开始观影</h3><p>前往用户中心使用卡密兑换服务时长，电视手机都能看。</p></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 观影套餐 /plans ============ -->
+  <main class="view" id="view-plans">
+    <header class="page-head">
+      <div class="eyebrow">观影套餐</div>
+      <h1>为你的观影方式，<span class="hl">选一张卡</span></h1>
+      <p>有 115 网盘与无网盘两种模式，按需选择。以下为示例价格，正式价格以后台套餐配置为准。</p>
+    </header>
+    <section>
+      <div class="filters" id="planFilters">
+        <button class="on" data-f="all">全部套餐</button>
+        <button data-f="own">我有 115 网盘</button>
+        <button data-f="pool">我没有网盘</button>
+      </div>
+      <div class="plans" id="planGrid">
+        <div class="plan" data-mode="own"><h3>试用天卡</h3><div class="mode">有网盘 · 自备 115 网盘</div>
+          <div class="price">¥9<small> / 3 天（示例）</small></div>
+          <ul><li>测试实际播放速度与流畅度</li><li>全库 4K / 杜比视界</li><li>电视、手机、平板多端</li></ul>
+          <a class="btn btn-ghost" data-goto="claim">选择此套餐</a></div>
+        <div class="plan hot" data-mode="pool"><span class="tag">推荐</span><h3>月卡</h3><div class="mode">无网盘 · 负载均衡模式</div>
+          <div class="price">¥39<small> / 月（示例）</small></div>
+          <ul><li>无需自备网盘，开卡即看</li><li>全库 4K / 杜比视界 / 全景声</li><li>多线路智能调度</li></ul>
+          <a class="btn btn-pri" data-goto="claim">选择此套餐</a></div>
+        <div class="plan" data-mode="own"><h3>年卡</h3><div class="mode">有网盘 · 自备 115 网盘</div>
+          <div class="price">¥299<small> / 年（示例）</small></div>
+          <ul><li>连接你的 115 影视时光</li><li>全库 4K / 杜比视界 / 全景声</li><li>订阅找片优先处理</li></ul>
+          <a class="btn btn-ghost" data-goto="claim">选择此套餐</a></div>
+        <div class="plan" data-mode="pool"><h3>试用天卡</h3><div class="mode">无网盘 · 负载均衡模式</div>
+          <div class="price">¥12<small> / 3 天（示例）</small></div>
+          <ul><li>免网盘先体验再决定</li><li>全库 4K / 杜比视界</li><li>多端通用</li></ul>
+          <a class="btn btn-ghost" data-goto="claim">选择此套餐</a></div>
+        <div class="plan" data-mode="pool"><h3>年卡</h3><div class="mode">无网盘 · 负载均衡模式</div>
+          <div class="price">¥399<small> / 年（示例）</small></div>
+          <ul><li>全年免网盘，开卡即看</li><li>全库 4K / 杜比视界 / 全景声</li><li>订阅找片优先处理</li></ul>
+          <a class="btn btn-ghost" data-goto="claim">选择此套餐</a></div>
+        <div class="plan" data-mode="own"><h3>月卡</h3><div class="mode">有网盘 · 自备 115 网盘</div>
+          <div class="price">¥29<small> / 月（示例）</small></div>
+          <ul><li>自备 115 更划算</li><li>全库 4K / 杜比视界 / 全景声</li><li>多线路智能调度</li></ul>
+          <a class="btn btn-ghost" data-goto="claim">选择此套餐</a></div>
+      </div>
+      <div class="plan-note">购买必看：只是确认片库有没有想看的影片，直接去影视库搜索即可，无需购买试用卡。试用卡适合测试实际播放速度、流畅度和客户端体验。闲鱼下单后按订单页说明领取卡密，请妥善保管领取链接；网页收款的，付款后由管理员核对到账再发卡。</div>
+    </section>
+    <section>
+      <div class="redeem">
+        <div><h2>已经下单了？</h2><p>付款核对与卡密领取进度，都在领取页查询。</p></div>
+        <a class="btn btn-pri" data-goto="claim">去领取卡密</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 影视库 /library ============ -->
+  <main class="view" id="view-library">
+    <header class="page-head">
+      <div class="eyebrow">影视库</div>
+      <h1>走进影视服<span class="hl">片库。</span></h1>
+      <p>先查片，再选套餐。搜索所有媒体库中的影片，海报与评分均为占位示例，正式版接 Emby 片库数据。</p>
+    </header>
+    <section>
+      <form class="searchbar" onsubmit="return false">
+        <input placeholder="搜索影片或剧集名称" aria-label="搜索影片或剧集名称">
+        <button class="btn btn-pri" type="submit">搜索影片</button>
+      </form>
+      <div class="chips" data-chipgroup>
+        <button class="on">全部</button><button>电影</button><button>剧集</button><button>动漫</button><button>纪录片</button><button>最新入库</button>
+      </div>
+      <div class="grid-wall" id="libGrid"></div>
+      <div class="note-box">没找到想看的？去「订阅找片」提交想看申请，入库后第一时间通知。<a data-goto="discover" style="color:var(--accent);font-weight:700;cursor:pointer">去订阅找片 →</a></div>
+    </section>
+  </main>
+
+  <!-- ============ 订阅找片 /discover ============ -->
+  <main class="view" id="view-discover">
+    <header class="page-head">
+      <div class="eyebrow">订阅找片 · NextFind</div>
+      <h1>下一部，<span class="hl">由你提名。</span></h1>
+      <p>搜索可订阅影片，连接用户中心后一键订阅；未连接时可提交想看申请，由管理员审核处理。以下为占位示例。</p>
+    </header>
+    <section>
+      <form class="searchbar" onsubmit="return false">
+        <input placeholder="搜索可订阅影片名称" aria-label="搜索可订阅影片">
+        <button class="btn btn-pri" type="submit">搜索</button>
+      </form>
+      <div class="sec-head"><h2 style="font-size:24px">搜索结果</h2></div>
+      <div class="rows" id="discoverRows"></div>
+    </section>
+    <section>
+      <div class="sec-head"><div class="eyebrow">我的订阅</div><h2 style="font-size:24px">订阅进度</h2><p>状态示例：审核中 / 已订阅追更 / 已入库。</p></div>
+      <div class="rows">
+        <div class="row"><div class="thumb p4">山</div><div class="main"><h4>山海之间 · 第 2 季</h4><div class="meta">剧集 · 已更新至第 8 集（示例）</div></div><span class="pill ok">已订阅 · 追更中</span></div>
+        <div class="row"><div class="thumb p6">烈</div><div class="main"><h4>烈火长街</h4><div class="meta">电影 · 4K 杜比视界（示例）</div></div><span class="pill ok">已入库</span><a class="btn btn-ghost btn-sm" data-goto="library">去影视库看</a></div>
+        <div class="row"><div class="thumb p8">云</div><div class="main"><h4>云端信使 · 剧场版</h4><div class="meta">动漫 · 申请备注：想要 4K 版本（示例）</div></div><span class="pill wait">审核中</span></div>
+      </div>
+      <div class="note-box">提交想看申请时可备注季数或版本（例如「第 2 季 / 4K 版」），不要填写账号密码。连接用户中心后，订阅与到货提醒会同步到你的账号。</div>
+    </section>
+  </main>
+
+  <!-- ============ 使用教程 /guide ============ -->
+  <main class="view" id="view-guide">
+    <header class="page-head">
+      <div class="eyebrow">使用教程</div>
+      <h1>三步，开启<span class="hl">你的影院</span></h1>
+      <p>从选套餐、下单付款、领取兑换，到各端客户端连接，一页看懂。</p>
+    </header>
+    <section>
+      <div class="guide-sec">
+        <h3>1 · 选择合适的套餐</h3>
+        <p>有 115 网盘选「自备网盘」模式更划算；没有网盘选「负载均衡」模式，开卡即看。只是确认片库有没有想看的影片，先去影视库搜索，无需买试用卡。</p>
+        <p style="margin-top:12px"><a class="btn btn-ghost btn-sm" data-goto="plans">查看观影套餐</a> <a class="btn btn-ghost btn-sm" data-goto="library">先逛影视库</a></p>
+      </div>
+      <div class="guide-sec">
+        <h3>2 · 下单与付款</h3>
+        <ol>
+          <li>闲鱼下单：拍下与套餐对应的规格，付款后保留订单号。</li>
+          <li>网页收款：扫码付款后提交订单信息，等待管理员核对到账。</li>
+          <li>核对通过后系统生成专属卡密，每单一张，请妥善保管领取链接。</li>
+        </ol>
+      </div>
+      <div class="guide-sec">
+        <h3>3 · 领取与兑换卡密</h3>
+        <ol>
+          <li>在「领取卡密」页用订单号 / 查询凭证查询进度。</li>
+          <li>复制卡密，前往用户中心登录后兑换服务时长。</li>
+          <li>兑换成功后，用下方客户端登录即可观影。</li>
+        </ol>
+        <p style="margin-top:12px"><a class="btn btn-pri btn-sm" data-goto="claim">去领取卡密</a></p>
+      </div>
+      <div class="guide-sec">
+        <h3>推荐软件与连接图解</h3>
+        <p>客户端填写用户中心给出的服务器地址与账号即可。以下为现站推荐客户端示例，下载入口正式版接后台教程配置。</p>
+        <div class="clients">
+          <div class="client"><div class="ic">🍎</div><h4>Infuse</h4><p>iOS / Apple TV / Mac</p><p style="margin-top:10px"><a class="mini pri" href="#" onclick="return false">下载入口</a></p></div>
+          <div class="client"><div class="ic">📺</div><h4>VidHub</h4><p>iOS / Android / 电视</p><p style="margin-top:10px"><a class="mini pri" href="#" onclick="return false">下载入口</a></p></div>
+          <div class="client"><div class="ic">🎞️</div><h4>Emby 客户端</h4><p>全平台官方客户端</p><p style="margin-top:10px"><a class="mini pri" href="#" onclick="return false">下载入口</a></p></div>
+          <div class="client"><div class="ic">🌐</div><h4>网页播放</h4><p>浏览器直接登录观看</p><p style="margin-top:10px"><a class="mini pri" href="#" onclick="return false">打开用户中心</a></p></div>
+        </div>
+      </div>
+      <div class="guide-sec">
+        <h3>片库预览与求片订阅</h3>
+        <p>影视库可按电影 / 剧集 / 动漫筛选并搜索；没找到的影片去订阅找片提交想看申请，入库后通知。</p>
+      </div>
+      <div class="guide-sec">
+        <h3>看懂服务状态</h3>
+        <p>服务状态页展示 CDN 线路与源站探针的响应情况。播放卡顿时先看状态页：线路正常多为本地网络问题，可切换线路或降低码率重试。</p>
+        <p style="margin-top:12px"><a class="btn btn-ghost btn-sm" data-goto="status">打开服务状态页</a></p>
+      </div>
+      <div class="guide-sec">
+        <h3>常见问题</h3>
+        <details><summary>客户端应该填写哪个地址？</summary><p>填写用户中心兑换成功后给出的服务器地址，不要填本站门户地址。不同套餐线路可能不同，以用户中心显示为准。</p></details>
+        <details><summary>付款后还没有收到卡密？</summary><p>先在领取页查询核对进度；闲鱼订单需核对真实交易与实付金额，网页收款需管理员核对到账，核对通过后自动生成卡密。</p></details>
+        <details><summary>有 115 网盘和没有网盘有什么区别？</summary><p>自备 115 模式连接你自己的网盘，价格更低；负载均衡模式无需网盘，由服务侧号池调度，开卡即看。</p></details>
+        <details><summary>卡密可以转给朋友吗？</summary><p>卡密兑换后绑定账号时长，未兑换前请勿外泄领取链接；具体以套餐说明为准。</p></details>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 服务状态 /status ============ -->
+  <main class="view" id="view-status">
+    <header class="page-head">
+      <div class="eyebrow">CDN NETWORK · 服务线路</div>
+      <h1>每一条线路，<span class="hl">都有状态。</span></h1>
+      <p>CDN 响应、源站与线路机探针数据一目了然。以下数值均为占位示例，正式版接线路监测数据。</p>
+    </header>
+    <section>
+      <div class="sec-head"><h2 style="font-size:24px">CDN 线路状态</h2></div>
+      <div class="cards3">
+        <div class="stat"><h3><span class="dot"></span>CDN · 你的网络</h3><div class="big">38<small style="font-size:15px;color:var(--muted)"> ms（示例）</small></div><p>当前访问延迟 · 状态正常</p><div class="bar"><i style="width:88%"></i></div></div>
+        <div class="stat"><h3><span class="dot"></span>线路 A · 华东</h3><div class="big">52<small style="font-size:15px;color:var(--muted)"> ms（示例）</small></div><p>探针响应正常 · 丢包 0%</p><div class="bar"><i style="width:82%"></i></div></div>
+        <div class="stat"><h3><span class="dot"></span>线路 B · 华南</h3><div class="big">67<small style="font-size:15px;color:var(--muted)"> ms（示例）</small></div><p>探针响应正常 · 丢包 0%</p><div class="bar"><i style="width:76%"></i></div></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec-head"><h2 style="font-size:24px">源站 / 线路机 · 探针数据</h2></div>
+      <div class="rows">
+        <div class="row"><div class="main"><h4>源站服务</h4><div class="meta">Emby / 发卡接口探针（示例）</div></div><span class="pill ok">正常</span><span class="pill info">响应 120ms</span></div>
+        <div class="row"><div class="main"><h4>线路机 01</h4><div class="meta">直链调度节点（示例）</div></div><span class="pill ok">正常</span><span class="pill info">响应 86ms</span></div>
+        <div class="row"><div class="main"><h4>线路机 02</h4><div class="meta">直链调度节点（示例）</div></div><span class="pill wait">波动</span><span class="pill info">响应 240ms</span></div>
+        <div class="row"><div class="main"><h4>订阅找片服务</h4><div class="meta">NextFind 接口探针（示例）</div></div><span class="pill ok">正常</span><span class="pill info">响应 150ms</span></div>
+      </div>
+      <div class="note-box">读懂每一种响应：绿色正常可放心观看；黄色波动建议切换线路；红色异常请稍后再试或联系客服。监测方式与节点由后台线路监测配置。</div>
+    </section>
+  </main>
+
+  <!-- ============ 领取卡密 /claim ============ -->
+  <main class="view" id="view-claim">
+    <header class="page-head" style="text-align:center">
+      <div class="eyebrow">领取卡密</div>
+      <h1>取回你的<span class="hl">卡密</span></h1>
+      <p style="margin-left:auto;margin-right:auto">付款核对与卡密领取进度，都在这里。闲鱼订单与网页收款订单均可查询。</p>
+    </header>
+    <section>
+      <div class="claim-wrap">
+        <div class="claim-card">
+          <h2>查询你的订单</h2>
+          <p>输入订单号或下单时保留的查询凭证</p>
+          <form onsubmit="return false">
+            <div class="field"><label for="oid">订单号 / 查询凭证</label><input id="oid" placeholder="例如闲鱼订单号或查询凭证"></div>
+            <button class="btn btn-pri" type="submit">查询订单</button>
+          </form>
+          <div class="progress" aria-label="领取进度示例">
+            <div class="pstep done"><i>✓</i>订单已登记</div>
+            <div class="pstep done"><i>✓</i>付款核对</div>
+            <div class="pstep done"><i>3</i>生成卡密</div>
+            <div class="pstep"><i>4</i>用户中心兑换</div>
+          </div>
+          <div class="keybox">
+            <div style="font-weight:800;margin-bottom:8px">卡密已为你准备好（示例）</div>
+            <code>BJ-XXXX-XXXX-XXXX</code>
+            <p>复制卡密，在用户中心登录后兑换。卡密为占位示例，正式版显示真实卡密。</p>
+            <button class="btn btn-pri btn-sm" type="button">复制卡密</button>
+            <a class="btn btn-ghost btn-sm" href="#" onclick="return false">前往用户中心兑换 ↗</a>
+          </div>
+          <div class="note-box">尚未付款或正在核对的订单，需要等待处理完成。已有卡密的用户可直接前往用户中心兑换，无需在此查询。请妥善保管领取链接，不要发送给他人。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><b>BJEmby</b> · BJ EMBY · 4K CINEMA<br>BJEmby · 让好影像融入生活</div>
+    <div class="flinks">
+      <a data-goto="plans">观影套餐</a><a data-goto="library">影视库</a><a data-goto="discover">订阅找片</a>
+      <a data-goto="status">服务状态</a><a data-goto="guide">使用教程</a><a data-goto="claim">领取卡密</a>
+    </div>
+  </footer>
+</div></div>
+
+<script>
+  var TITLES={home:'首页',plans:'观影套餐',library:'影视库',discover:'订阅找片',guide:'使用教程',status:'服务状态',claim:'领取卡密'};
+  function showPage(p){
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='view-'+p)});
+    document.querySelectorAll('#pageTabs button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p)});
+    document.querySelectorAll('#navLinks a').forEach(function(a){a.classList.toggle('on',a.dataset.goto===p)});
+    document.title=(TITLES[p]||'首页')+' · BJEmby UI 方案原型';
+    window.scrollTo({top:0});
+  }
+  document.querySelectorAll('.switcher [data-s]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.body.dataset.scheme=b.dataset.s;
+      document.querySelectorAll('.switcher [data-s]').forEach(function(x){x.classList.toggle('on',x===b)});
+    });
+  });
+  document.querySelectorAll('#pageTabs button').forEach(function(b){
+    b.addEventListener('click',function(){showPage(b.dataset.p)});
+  });
+  document.querySelectorAll('[data-goto]').forEach(function(a){
+    a.addEventListener('click',function(e){e.preventDefault();showPage(a.dataset.goto)});
+  });
+  document.querySelectorAll('#planFilters button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#planFilters button').forEach(function(x){x.classList.toggle('on',x===b)});
+      document.querySelectorAll('#planGrid .plan').forEach(function(card){
+        card.style.display=(b.dataset.f==='all'||card.dataset.mode===b.dataset.f)?'':'none';
+      });
+    });
+  });
+  document.querySelectorAll('[data-chipgroup]').forEach(function(g){
+    g.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click',function(){
+        g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+      });
+    });
+  });
+
+  /* 影视库占位海报墙 */
+  var LIB=[
+    ['星际漫游','电影','2026 · 4K 杜比视界','p1'],['霓虹都市','电影','2026 · HDR10+','p2'],
+    ['山海之间','剧集','第 2 季 · 更新中','p4'],['深蓝回响','电影','2025 · 全景声','p5'],
+    ['烈火长街','电影','2026 · 4K REMUX','p6'],['云端信使','动漫','剧场版 · 4K','p8'],
+    ['大漠孤烟','纪录片','2025 · HDR','p3'],['雾桥','剧集','全 12 集','p7'],
+    ['极地回声','电影','2026 · 杜比视界','p5'],['长安夜话','剧集','全 24 集','p3'],
+    ['机械之心','动漫','第 1 季','p2'],['深海图鉴','纪录片','2026 · 4K','p4']
+  ];
+  document.getElementById('libGrid').innerHTML=LIB.map(function(m){
+    return '<div class="mitem"><div class="poster '+m[3]+'"><div><small>'+m[1]+'</small>'+m[0]+'</div></div>'+
+      '<h4>'+m[0]+'</h4><div class="meta">'+m[2]+'（示例）</div>'+
+      '<div class="acts"><button class="mini" type="button">查看详情</button><button class="mini pri" type="button" data-goto="discover">想看 / 订阅</button></div></div>';
+  }).join('');
+
+  /* 订阅找片搜索结果占位 */
+  var DISC=[
+    ['星际漫游 2','电影 · 2026 · 4K 杜比视界','p1','星'],
+    ['山海之间 第 3 季','剧集 · 预计 2026 年内','p4','山'],
+    ['雾桥：终章','剧集 · 全 8 集','p7','雾'],
+    ['机械之心 剧场版','动漫 · 4K','p2','机']
+  ];
+  document.getElementById('discoverRows').innerHTML=DISC.map(function(m){
+    return '<div class="row"><div class="thumb '+m[2]+'">'+m[3]+'</div><div class="main"><h4>'+m[0]+'</h4>'+
+      '<div class="meta">'+m[1]+'（示例）</div></div>'+
+      '<button class="btn btn-pri btn-sm" type="button">想看 / 订阅</button></div>';
+  }).join('');
+
+  /* 动态生成的 data-goto 绑定 */
+  document.querySelectorAll('#libGrid [data-goto]').forEach(function(a){
+    a.addEventListener('click',function(){showPage(a.dataset.goto)});
+  });
+</script>
+</body>
+</html>

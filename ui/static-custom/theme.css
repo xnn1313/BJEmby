@@ -1,0 +1,487 @@
+/* Loaded last: retain image contrast while adapting controls and reading surfaces. */
+.theme-switch{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--gold);cursor:pointer}.theme-switch:hover{background:var(--surface-2);border-color:var(--line)}.theme-switch:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.theme-switch svg{pointer-events:none}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f5ef;--surface:#ffffff;--surface-2:#f0ece3;--line:#cfc5b2;--line-soft:#e3dccf;--text:#28251f;--muted:#625c50;--dim:#756d5f;--gold:#846012;--gold-strong:#6c4c09;--green:#48642c;--red:#a13728;--amber:#825509;--shadow:0 25px 90px #5240201a}
+[data-theme=light] :is(.storefront-page,.status-page){--public-border:#d8cdb7;--public-muted:var(--muted)}
+[data-theme=light] :is(.btn-primary,.purchase-notice-tag,.settings-category-tabs button[aria-selected=true]){background:var(--gold);color:#fff}
+[data-theme=light] .btn-primary:hover:not(:disabled){background:var(--gold-strong)}
+[data-theme=light] :is(.btn-secondary,.segmented button.active,.admin-nav button.active,.order-channel-filters button.active,.purchase-modes button[aria-pressed=true],.delivery-channels button.active,.delivery-stages button.active,.xhs-tool-tabs button[aria-pressed=true],.xhs-conversation-item.active){background:var(--surface-2)}
+[data-theme=light] :is(.btn-secondary:hover:not(:disabled),.subscription-card-action:hover,.media-search>button:hover){background:#e8deca}
+[data-theme=light] :is(.product,.storefront-page .product,.claim-card,.network-cdn,.status-page .status-provider,.subscription-public){background:linear-gradient(145deg,#fff,#f1ecdf);border-color:var(--line)}
+[data-theme=light] :is(.sidebar,.network-monitor-card,.flow-item,.data-table th,.purchase-shop-link,.xhs-messages,.xhs-review-text){background:var(--surface)}
+[data-theme=light] .data-table tbody tr:hover{background:var(--surface-2)}
+[data-theme=light] :is(.features li,.field>span,.field-label,.data-table .order-name,.home-service-link h2,.status-guide h2,.status-guide dt,.network-monitor-card-heading h4,.network-node-copy strong){color:var(--text)}
+[data-theme=light] :is(.storefront-page .home-details,.storefront-page .carousel-count,.storefront-page .home-attribution,.storefront-page .home-attribution>small,.storefront-page .home-service-link>small,.storefront-page .home-service-link p,.storefront-page #plans .section-heading p,.storefront-page .shop-note,.status-page .status-provider p,.status-page .status-provider footer,.status-page .status-provider>:is(small,.network-label),.status-page .status-guide dd,.status-page .status-panel-head p,.status-page .network-node-copy small,.status-page .network-monitor-foot,.status-page .network-monitor-note,.status-page #network-status>.network-monitor-empty){color:var(--muted)}
+[data-theme=light] :is(.status-page .status-provider h2,.status-page .status-panel-head>button){color:var(--gold)}
+[data-theme=light] .status-page .network-monitor-card-heading{background:var(--surface-2)}
+[data-theme=light] :is(.storefront-page .home-actions .btn-outline,.storefront-page .carousel-arrow,.storefront-page .carousel-pause){background:var(--surface);border-color:var(--line)}
+[data-theme=light] :is(.storefront-page .carousel-arrow:hover,.storefront-page .carousel-pause:hover){background:var(--surface-2)}
+[data-theme=light] .text-link:hover{color:var(--gold-strong)}
+[data-theme=light] .pill.managed{color:#4b5e72;border-color:#b4c2d0;background:#eaf0f6}
+[data-theme=light] .callout.success{color:#405f31;background:#edf4e8;border-color:#b2c4a2}
+[data-theme=light] :is(.callout.danger,.btn-danger){color:#953a2b;background:#f9eae4;border-color:#d8b6a9}
+[data-theme=light] .badge{color:#6d5319;background:#eee3c9}
+[data-theme=light] .badge.green{color:#41662c;background:#e6f0df}
+[data-theme=light] .badge.red{color:#943b2c;background:#f6e5de}
+[data-theme=light] .badge.gray{color:#625c52;background:#e9e5de}
+[data-theme=light] .badge.blue{color:#325a71;background:#e1edf3}
+[data-theme=light] .badge-count{color:#7b4e25;background:#eee0cc}
+[data-theme=light] .overlay{background:#30271980}
+[data-theme=light] .subscription-modal{background:#30271980}
+[data-theme=light] .guide-page .guide-table thead th{background:var(--surface-2)}
+[data-theme=light] .auth-story{background:radial-gradient(ellipse at 15% 100%,#e4d3af,#f2ead9 65%,#fcfaf4)}
+[data-theme=light] .auth-story p{color:var(--muted)}
+[data-theme=light] .auth-story-footer{color:var(--dim)}
+[data-theme=light] .xhs-account-icon{background:var(--surface-2)}
+[data-theme=light] .xhs-avatar{background:#e6dfcf;color:var(--text)}
+[data-theme=light] .xhs-message-text,[data-theme=light] .xhs-message.unknown .xhs-message-text{background:var(--surface-2)}
+[data-theme=light] .xhs-message.outgoing .xhs-message-text{background:#ede0bf;border-color:#d4bf8c;color:var(--text)}
+@media(max-width:650px){.theme-switch select{min-height:38px;max-width:118px}.site-header .theme-switch{flex-shrink:0}}
+
+/* ===== BJEmby prototype-B structure, dark gold (2026-12-15 protob) — public pages only, admin untouched.
+   Replaces stacked v1-v7 overlays. B: bg #0a0a0c card #17171d line #26262f tx #f5f5f7 mut #a1a1aa rad10,
+   red #e50914 -> dark gold #c9a227->#f5c518. Sans H1 40/800 H2 26/700 H3 18/700 body 15/1.75. */
+:root{--pb-bg:#0a0a0c;--pb-bg2:#101014;--pb-card:#17171d;--pb-card2:#1f1f27;--pb-tx:#f5f5f7;--pb-mut:#a1a1aa;--pb-line:#26262f;--pb-gold:#c9a227;--pb-gold2:#f5c518;--pb-grad:linear-gradient(135deg,#c9a227,#f5c518);--pb-btn-tx:#171205;--pb-rad:10px;--pb-shadow:0 12px 32px rgba(0,0,0,.55);--pb-font:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body:has(.boot,.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card){background:var(--pb-bg);color:var(--pb-tx);font-family:var(--pb-font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:is(.site-header,.site-footer,.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card){
+ --bg:#0a0a0c;--surface:#17171d;--surface-2:#1f1f27;--line:#26262f;--line-soft:#1e1e26;--text:#f5f5f7;--muted:#a1a1aa;--dim:#8b8b94;
+ --gold:#c9a227;--gold-strong:#f5c518;--green:#a1a1aa;--public-border:#26262f;--public-muted:#a1a1aa;--public-surface:#17171d;
+ --guide-border:#26262f;--guide-muted:#a1a1aa;--media-border:#26262f;--radius:10px;--shadow:var(--pb-shadow);
+ color:var(--pb-tx);font-family:var(--pb-font);font-size:15px;line-height:1.75}
+/* daytime/light forced dark gold, no white leak */
+:root[data-theme=light] :is(.site-header,.site-footer,.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card){
+ --bg:#0a0a0c;--surface:#17171d;--surface-2:#1f1f27;--line:#26262f;--line-soft:#1e1e26;--text:#f5f5f7;--muted:#a1a1aa;--dim:#8b8b94;--gold:#c9a227;--gold-strong:#f5c518;color:var(--pb-tx);background:transparent}
+:root[data-theme=light] :is(.storefront-page,.plans-page) .product,:root[data-theme=light] .claim-card,
+:root[data-theme=light] :is(.library-page,.discover-page,.storefront-page) .subscription-public,
+:root[data-theme=light] .status-page :is(.network-monitor-card,.status-panel){background:var(--pb-card);border-color:var(--pb-line);color:var(--pb-tx)}
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .site-header .theme-switch{display:none}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(button,a) svg{pointer-events:none}
+.boot{color:var(--pb-mut);font-family:var(--pb-font)}
+.boot .brand-mark-bj{margin:auto}
+/* container = prototype wrap 1180/20 */
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page) .container{max-width:1180px;margin:0 auto;padding:0 20px 64px;width:100%;box-sizing:border-box}
+/* typography */
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(h1,h2,h3),
+.site-header .brand-name,body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) :is(h2,h3){
+ font-family:var(--pb-font)!important;color:var(--pb-tx);letter-spacing:-.01em}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) h1{font-size:40px;font-weight:800;line-height:1.25}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) h2{font-size:26px;font-weight:700;line-height:1.35}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) h3{font-size:18px;font-weight:700;line-height:1.4}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) p{font-size:15px;line-height:1.75;color:var(--pb-mut)}
+.pb-page-title{font-size:26px!important;font-weight:700;margin-top:34px}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page) .eyebrow{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--pb-gold);text-transform:uppercase}
+/* header: logo + pill nav + user-center capsule */
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .site-header{
+ display:flex;align-items:center;gap:6px;flex-wrap:wrap;height:auto;min-height:0;padding:16px 0;border-bottom:1px solid var(--pb-line);background:transparent}
+.site-header>a{margin-right:14px;flex-shrink:0}
+.site-header .brand{display:inline-flex;align-items:center;gap:10px}
+.site-header .brand-mark-bj{width:34px;height:34px;border-radius:9px;background:var(--pb-grad);display:grid;place-items:center;color:var(--pb-btn-tx);font-size:14px;font-weight:800;transform:none;flex-shrink:0}
+.site-header .brand-logo{width:34px;height:34px;border-radius:9px;object-fit:cover;filter:sepia(.7) saturate(2.2) hue-rotate(2deg) brightness(1.02)}
+.site-header .brand-name{font-size:20px;font-weight:800;letter-spacing:.02em;line-height:1.15;color:var(--pb-tx)}
+.site-header .brand-name small{display:block;font-size:10px;font-weight:600;letter-spacing:.18em;color:var(--pb-mut);margin-top:2px}
+.site-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1}
+.site-nav a{padding:9px 14px;border-radius:999px;color:var(--pb-mut);font-size:15px;font-weight:500;border:1px solid transparent;transition:all .15s;white-space:nowrap}
+.site-nav a:hover{color:var(--pb-tx);background:var(--pb-card2)}
+.site-nav a:active{transform:scale(.96)}
+.site-nav a.active{color:var(--pb-gold2);background:var(--pb-card);border-color:var(--pb-gold);font-weight:700}
+.site-nav .user-center-link,.site-nav .user-center-pending{margin-left:auto;flex-shrink:0;white-space:nowrap;padding:9px 16px;border-radius:999px;border:1px solid var(--pb-gold);color:var(--pb-gold2);background:var(--pb-card);font-size:15px;font-weight:600;font-family:var(--pb-font);cursor:pointer;transition:all .15s}
+.site-nav .user-center-link:hover,.site-nav .user-center-pending:hover{background:var(--pb-card2);transform:translateY(-1px)}
+.site-nav .user-center-link:active,.site-nav .user-center-pending:active{transform:scale(.96)}
+/* footer prototype */
+.site-footer{border-top:1px solid var(--pb-line);padding:26px 0;color:var(--pb-mut);font-size:13.5px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap}
+.footer-links a,.footer-intro-link{color:var(--pb-mut);font-size:13.5px;background:none;border:none;cursor:pointer;font-family:var(--pb-font);padding:0}
+.footer-links a:hover,.footer-intro-link:hover{color:var(--pb-gold2)}
+.home-attribution{color:var(--pb-mut);font-size:12.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0}
+/* buttons / feedback */
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .btn,
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) .btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font-family:var(--pb-font);font-size:15px;font-weight:600;
+ padding:12px 22px;cursor:pointer;transition:transform .12s,filter .15s,box-shadow .15s,border-color .15s,background .15s}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .btn-primary,
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) .btn-primary{
+ background:var(--pb-grad);color:var(--pb-btn-tx);border:none;box-shadow:var(--pb-shadow)}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .btn-primary:hover:not(:disabled),
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) .btn-primary:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.btn-secondary,.btn-outline),
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) :is(.btn-secondary,.btn-outline){
+ background:var(--pb-card);color:var(--pb-tx);border:1px solid var(--pb-line);box-shadow:none}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.btn-secondary,.btn-outline):hover:not(:disabled){background:var(--pb-card2);border-color:var(--pb-gold);transform:translateY(-1px)}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(button,a):active{transform:scale(.96)}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .btn[disabled],
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .modal .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(button,a,input,select,textarea):focus-visible,
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--pb-gold);outline-offset:2px}
+.pb-spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(23,18,5,.35);border-top-color:currentColor;border-radius:50%;animation:pb-sp .7s linear infinite;flex-shrink:0}
+@keyframes pb-sp{to{transform:rotate(360deg)}}
+.btn-full{width:100%}
+/* chips: segmented / filters / toc */
+:is(.segmented,.media-filters){display:flex;gap:10px;flex-wrap:wrap;background:none;border:none;padding:0}
+:is(.segmented,.media-filters) button,.guide-toc ol li a{
+ padding:8px 16px;border-radius:999px;border:1px solid var(--pb-line);background:var(--pb-card);color:var(--pb-mut);
+ cursor:pointer;font-family:var(--pb-font);font-size:14px;font-weight:500;transition:all .15s;display:inline-block}
+:is(.segmented,.media-filters) button:hover,.guide-toc ol li a:hover{color:var(--pb-tx);border-color:var(--pb-gold)}
+:is(.segmented,.media-filters) button:active{transform:scale(.95)}
+:is(.segmented,.media-filters) button:is(.active,.is-active){background:var(--pb-grad);border-color:var(--pb-gold);color:var(--pb-btn-tx);font-weight:700}
+/* cards / grids */
+.pb-card{background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:20px;box-shadow:var(--pb-shadow);transition:transform .18s,border-color .18s;display:block}
+.pb-hoverable:hover{transform:translateY(-3px);border-color:var(--pb-gold)}
+.pb-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pb-section{margin-top:8px}
+.pb-section>h2{margin:36px 0 16px}
+.pb-card p{margin-top:8px}
+/* home hero prototype: left copy right poster grid */
+.storefront-home .home-hero{padding:52px 0 8px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.home-hero-copy h1{margin:14px 0}
+.home-hero-copy h1 span{background:var(--pb-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-custom-description{white-space:pre-line}
+.home-actions{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.pb-stats{display:flex;gap:28px;margin-top:30px;flex-wrap:wrap}
+.pb-stats b{font-size:22px;display:block;color:var(--pb-gold2)}
+.pb-stats span{font-size:13px;color:var(--pb-mut)}
+.hero-posters{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.hero-poster{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:2/3;background:var(--pb-card2);transition:transform .2s;cursor:pointer}
+.hero-poster:hover{transform:scale(1.04)}
+.hero-poster:active{transform:scale(.98)}
+.hero-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-poster-caption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
+.hero-poster-caption small{display:block;font-size:11px;font-weight:600;color:var(--pb-gold2)}
+.hero-poster-caption strong{font-size:15px}
+.hero-poster-caption span{display:block;font-size:12.5px;color:#d4d4d8}
+.hero-posters-empty{display:grid;place-items:center;min-height:300px;border:1px dashed var(--pb-line);border-radius:12px;background:linear-gradient(160deg,#1c1a14,#101014)}
+.carousel-loading{color:var(--pb-mut);font-size:14px}
+/* hot wall 6 cols */
+.pb-hot-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.pb-hot-grid .hero-poster{aspect-ratio:2/3}
+.pb-poster{aspect-ratio:2/3;border-radius:12px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:700;font-size:15px;position:relative;overflow:hidden;background:linear-gradient(160deg,#26231a,#141419);border:1px solid var(--pb-line)}
+.pb-poster small{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;color:var(--pb-gold2)}
+.pb-poster span{color:var(--pb-mut);font-size:13.5px}
+.pb-hot-note{margin-top:12px;font-size:13px!important}
+/* plans */
+.plans-page .section-heading{display:block;margin-top:34px}
+.plans-page .section-heading .segmented{margin:18px 0}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.product{position:relative;background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:20px;box-shadow:var(--pb-shadow);transition:transform .18s,border-color .18s;display:flex;flex-direction:column}
+.product:hover{transform:translateY(-3px);border-color:var(--pb-gold)}
+.product-hot{border-color:var(--pb-gold)}
+.product-tag{position:absolute;top:14px;right:14px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pb-grad);color:var(--pb-btn-tx)}
+.product-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.product-tier{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--pb-mut)}
+.pill{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pb-card2);color:var(--pb-gold2);border:1px solid var(--pb-line)}
+.pill.managed{color:var(--pb-mut)}
+.product-description{margin-top:6px}
+.price{font-size:34px;font-weight:800;color:var(--pb-tx);margin:10px 0}
+.price small{font-size:14px;color:var(--pb-mut);font-weight:500}
+.price .currency{font-size:20px;color:var(--pb-gold2)}
+.features{list-style:none;margin:14px 0;padding:0;font-size:14.5px;line-height:2;color:var(--pb-mut);flex:1}
+.features li{display:flex;gap:8px;align-items:center}
+.features li svg{color:var(--pb-gold2);flex-shrink:0}
+.purchase-notice{margin-top:18px;background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:20px;box-shadow:var(--pb-shadow)}
+.purchase-notice summary{cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--pb-tx)}
+.purchase-notice-tag{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pb-grad);color:var(--pb-btn-tx)}
+.purchase-notice-summary strong{color:var(--pb-tx)}
+.purchase-notice-summary span{color:var(--pb-mut);font-size:13.5px}
+.purchase-notice[open] .purchase-notice-summary>span{display:none}
+.purchase-notice-body{margin-top:12px}
+.purchase-notice-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.callout{margin-top:16px;background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:16px 20px;color:#e8e4d8;display:flex;gap:10px;font-size:14.5px;line-height:1.75}
+.callout svg{color:var(--pb-gold2);flex-shrink:0;margin-top:3px}
+.callout strong{color:var(--pb-tx)}
+.callout.danger{border-color:#7a3b2e;color:#f0c9bb}
+.callout.success{border-color:var(--pb-gold)}
+.empty{background:var(--pb-card);border:1px dashed var(--pb-line);border-radius:var(--pb-rad);padding:36px 20px;text-align:center;color:var(--pb-mut)}
+.empty h3{margin:10px 0 6px}
+/* library / discover */
+.media-heading{margin-top:34px}
+.media-heading h1{font-size:26px;font-weight:700}
+.media-heading p{margin-top:8px}
+.media-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 0}
+.media-search{display:flex;gap:12px;flex:1;min-width:260px;align-items:center}
+.media-search svg{display:none}
+.media-search input{flex:1}
+.media-search>button{padding:12px 22px;border-radius:999px;border:none;background:var(--pb-grad);color:var(--pb-btn-tx);font-family:var(--pb-font);font-size:15px;font-weight:600;cursor:pointer;transition:transform .12s,filter .15s}
+.media-search>button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.media-search>button:active{transform:scale(.96)}
+.media-filters{margin:16px 0}
+.media-results-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+.media-results-heading h2{font-size:20px}
+.media-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.discover-page .media-grid{grid-template-columns:repeat(3,1fr)}
+.media-card,.library-film-card,.library-cover-card{background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);overflow:hidden;transition:transform .18s,border-color .18s}
+.media-card:hover,.library-film-card:hover,.library-cover-card:hover{transform:translateY(-3px);border-color:var(--pb-gold)}
+.media-poster,.library-cover{aspect-ratio:2/3;background:var(--pb-card2);position:relative;overflow:hidden}
+.media-poster img,.library-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.media-card:hover .media-poster img{transform:scale(1.04)}
+.media-card-copy{padding:12px}
+.media-card-copy h3,.library-film-title{font-size:15px}
+.media-card-meta,.media-description{font-size:13px;color:var(--pb-mut)}
+.media-badge,.media-badges span{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(0,0,0,.55);color:var(--pb-gold2)}
+.media-empty{background:var(--pb-card);border:1px dashed var(--pb-line);border-radius:var(--pb-rad);padding:36px 20px;text-align:center;color:var(--pb-mut)}
+.media-skeleton,.library-cover-skeleton{border-radius:12px;background:linear-gradient(90deg,var(--pb-card) 25%,var(--pb-card2) 50%,var(--pb-card) 75%);background-size:200% 100%;animation:pb-sk 1.2s infinite;aspect-ratio:2/3;min-height:120px}
+@keyframes pb-sk{to{background-position:-200% 0}}
+.media-pagination{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:20px;color:var(--pb-mut)}
+.subscription-public{margin-top:18px;background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:20px}
+.subscription-history-list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.subscription-history-item{background:var(--pb-card2);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:16px}
+/* guide */
+.guide-heading{margin-top:34px}
+.guide-heading h1{font-size:26px;font-weight:700}
+.guide-heading p{margin-top:8px;max-width:760px}
+.guide-heading-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.guide-layout{display:block}
+.guide-toc{margin:20px 0}
+.guide-toc>span{display:none}
+.guide-toc ol{list-style:none;display:flex;gap:10px;flex-wrap:wrap;padding:0;margin:0}
+.guide-toc ol li a::before{content:none}
+.guide-toc-back{display:inline-block;margin-top:12px;color:var(--pb-mut);font-size:13.5px}
+.guide-toc-back:hover{color:var(--pb-gold2)}
+.guide-section{scroll-margin-top:24px;margin-top:36px}
+.guide-section-label{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--pb-gold)}
+.guide-section h2{margin:8px 0 16px}
+.guide-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:pb-step}
+.guide-steps>li{background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:20px;box-shadow:var(--pb-shadow);transition:transform .18s,border-color .18s}
+.guide-steps>li:hover{transform:translateY(-3px);border-color:var(--pb-gold)}
+.guide-player-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.guide-player-card{background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:20px;box-shadow:var(--pb-shadow);transition:transform .18s,border-color .18s}
+.guide-player-card:hover{transform:translateY(-3px);border-color:var(--pb-gold)}
+.guide-player-label{font-size:12px;font-weight:700;color:var(--pb-gold2)}
+.guide-player-devices{font-size:13px!important}
+.guide-callout,.guide-note{background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.45);border-radius:var(--pb-rad);padding:16px 20px;color:#e8e4d8;margin:16px 0}
+.guide-callout p,.guide-note{color:#e8e4d8}
+.guide-callout a,.guide-section a{color:var(--pb-gold2)}
+.guide-table-wrap{overflow-x:auto}
+.guide-table{width:100%;border-collapse:collapse;background:var(--pb-card);border:1px solid var(--pb-line)}
+.guide-table th,.guide-table td{padding:12px 14px;border-bottom:1px solid var(--pb-line);text-align:left;font-size:14.5px;color:var(--pb-mut)}
+.guide-table thead th{background:var(--pb-card2);color:var(--pb-tx)}
+.guide-faq details,.guide-section details{border:1px solid var(--pb-line);border-radius:var(--pb-rad);margin-bottom:10px;background:var(--pb-card);overflow:hidden}
+.guide-faq summary,.guide-section details summary{padding:16px 20px;cursor:pointer;font-size:15.5px;font-weight:600;color:var(--pb-tx);list-style:none}
+.guide-faq details[open] summary{color:var(--pb-gold2)}
+.guide-faq details>*:not(summary),.guide-section details>*:not(summary){padding:0 20px 16px}
+.guide-channel-grid,.guide-diagrams{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.guide-bottom{margin:36px 0;display:flex;gap:12px;flex-wrap:wrap}
+/* status */
+.status-heading{margin-top:34px}
+.status-heading p{margin-top:8px}
+.status-panel{margin-top:18px}
+.status-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.status-panel-head h2{font-size:20px}
+.status-panel-head p{font-size:13.5px!important}
+.network-monitor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.network-monitor-card{background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:20px;box-shadow:var(--pb-shadow);transition:transform .18s,border-color .18s}
+.network-monitor-card:hover{transform:translateY(-3px);border-color:var(--pb-gold)}
+.network-monitor-card-heading{display:flex;gap:8px;align-items:center;color:var(--pb-gold2)}
+.network-monitor-card ul{list-style:none;padding:0;margin:12px 0 0}
+.network-monitor-card li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--pb-line);font-size:14px;color:var(--pb-mut)}
+.network-node-copy strong{color:var(--pb-tx)}
+.network-monitor-note{margin-top:14px;font-size:13px!important}
+.network-monitor-empty{background:var(--pb-card);border:1px dashed var(--pb-line);border-radius:var(--pb-rad);padding:28px 20px;color:var(--pb-mut);text-align:center}
+.pb-status-note{margin-top:16px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pb-card2);color:var(--pb-gold2);border:1px solid var(--pb-line)}
+.badge.green{color:#a7d7a0}.badge.red{color:#f0a397}.badge.gray{color:var(--pb-mut)}.badge.blue{color:#9ec7e8}
+/* claim */
+.page-center{display:grid;place-items:start center;padding:8px 0 20px}
+.claim-card{width:100%;max-width:560px;margin-top:26px;background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:28px;box-shadow:var(--pb-shadow)}
+.claim-card .claim-icon{color:var(--pb-gold2)}
+.claim-card .subtitle{margin-top:8px}
+.claim-progress{display:flex;margin:22px 0}
+.claim-pstep{flex:1;text-align:center;font-size:13.5px;color:var(--pb-mut);position:relative;padding-top:34px}
+.claim-pstep i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--pb-card2);border:1px solid var(--pb-line);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+.claim-pstep.done{color:var(--pb-tx);font-weight:600}
+.claim-pstep.done i{background:var(--pb-grad);color:var(--pb-btn-tx);border-color:var(--pb-gold)}
+.claim-pstep.current{color:var(--pb-gold2);font-weight:700}
+.claim-pstep.current i{border:2px solid var(--pb-gold);color:var(--pb-gold2);background:var(--pb-card)}
+.card-code{background:var(--pb-bg2);border:1px dashed var(--pb-gold);border-radius:12px;padding:16px;text-align:center;font-size:18px;font-weight:700;letter-spacing:.06em;color:var(--pb-gold2);word-break:break-all}
+.key-value{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--pb-line);font-size:14.5px;color:var(--pb-mut)}
+.key-value strong{color:var(--pb-tx)}
+/* inputs */
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(input,select,textarea),
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) :is(input,select,textarea){
+ width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--pb-line);background:var(--pb-bg2);color:var(--pb-tx);
+ font-family:var(--pb-font);font-size:15px;transition:border-color .15s;box-sizing:border-box}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(input,select,textarea):focus,
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) :is(input,select,textarea):focus{border-color:var(--pb-gold);outline:none}
+.field{display:block;margin-top:14px}
+.field>span{display:block;margin-bottom:8px;font-size:14px;font-weight:600;color:var(--pb-tx)}
+.field small{display:block;margin-top:6px;color:var(--pb-mut);font-size:12.5px}
+.form-error{color:#f0a397;font-size:14px;margin-top:10px}
+.micro{font-size:12.5px!important;color:var(--pb-mut)}
+.mt-12{margin-top:12px}.mt-18{margin-top:18px}.mt-24{margin-top:24px}
+/* modal / toast (modal-root is outside page container: scope by body:has) */
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .overlay{
+ position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:150;padding:18px;overflow-y:auto}
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .modal{
+ background:var(--pb-bg2);color:var(--pb-tx);border:1px solid var(--pb-line);border-radius:20px;padding:28px;
+ max-width:520px;width:100%;max-height:calc(100vh - 36px);overflow-y:auto;animation:pb-pop .22s cubic-bezier(.2,.9,.3,1.25);position:relative;font-family:var(--pb-font)}
+@keyframes pb-pop{from{transform:scale(.92);opacity:0}}
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .modal p{color:var(--pb-mut);font-size:15px;line-height:1.75}
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .modal .subtitle{margin-top:8px}
+.modal-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--pb-line);background:var(--pb-card);color:var(--pb-tx);cursor:pointer;display:grid;place-items:center;transition:all .15s}
+.modal-close:hover{border-color:var(--pb-gold);transform:translateY(-1px)}
+.modal-close:active{transform:scale(.96)}
+.purchase-modes{display:flex;gap:10px;margin:18px 0}
+.purchase-modes button{flex:1;padding:10px 14px;border-radius:999px;border:1px solid var(--pb-line);background:var(--pb-card);color:var(--pb-mut);font-family:var(--pb-font);font-size:14.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.purchase-modes button:hover{color:var(--pb-tx);border-color:var(--pb-gold)}
+.purchase-modes button:active{transform:scale(.96)}
+.purchase-modes button[aria-pressed=true]{background:var(--pb-grad);border-color:var(--pb-gold);color:var(--pb-btn-tx)}
+.purchase-notice-inline{background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.45);border-radius:var(--pb-rad);padding:16px 20px;margin-top:16px;color:#e8e4d8}
+.purchase-notice-inline p{color:#e8e4d8!important}
+.purchase-notice-inline a{color:var(--pb-gold2);font-weight:600;margin-right:14px}
+.order-summary{display:flex;justify-content:space-between;gap:14px;align-items:center;background:var(--pb-card);border:1px solid var(--pb-line);border-radius:var(--pb-rad);padding:16px 20px}
+.order-summary strong{font-size:22px;color:var(--pb-gold2)}
+.purchase-shop-link{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px 18px;border:1px solid var(--pb-line);border-radius:var(--pb-rad);background:var(--pb-card);color:var(--pb-tx)}
+.purchase-shop-link:hover{border-color:var(--pb-gold)}
+.intro-scroll{max-height:46vh;overflow-y:auto;margin-top:16px}
+.intro-scroll section{padding:12px 0;border-top:1px solid var(--pb-line)}
+.intro-purchase{background:rgba(201,162,39,.08);border-radius:var(--pb-rad);padding:16px!important}
+#toast-root{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:200;max-width:90vw}
+#toast-root .toast{background:#17171d;color:var(--pb-tx);border:1px solid var(--pb-gold);padding:13px 22px;border-radius:999px;font-size:14.5px;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.4);text-align:center;animation:pb-toast .3s cubic-bezier(.2,.9,.3,1.2)}
+#toast-root .toast.error{border-color:#a13728;color:#f0c9bb}
+@keyframes pb-toast{from{transform:translateY(80px);opacity:0}}
+.text-link{color:var(--pb-gold2);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.text-link:hover{filter:brightness(1.15)}
+.inline-actions{display:flex;gap:12px;flex-wrap:wrap}
+/* responsive prototype breakpoints */
+@media(max-width:1100px){.media-grid,.pb-hot-grid{grid-template-columns:repeat(4,1fr)}.guide-player-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){
+ .storefront-home .home-hero{grid-template-columns:1fr;padding-top:36px}
+ :is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) h1{font-size:31px}
+ .pb-page-title,.media-heading h1,.guide-heading h1{font-size:24px!important}
+ .pb-grid3,.products,.guide-steps,.network-monitor-grid,.subscription-history-list,.guide-channel-grid,.guide-diagrams{grid-template-columns:1fr 1fr}
+ .discover-page .media-grid{grid-template-columns:1fr 1fr}
+ .media-grid,.pb-hot-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:520px){
+ body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page) .container{padding:0 14px 48px}
+ .site-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+ .site-nav::-webkit-scrollbar{display:none}
+ .site-nav a{padding:8px 10px;font-size:14px}
+ .site-nav .user-center-link,.site-nav .user-center-pending{margin-left:6px;padding:8px 12px;font-size:14px}
+ .pb-grid3,.products,.guide-steps,.network-monitor-grid,.subscription-history-list,.guide-player-grid,.guide-channel-grid,.guide-diagrams,.discover-page .media-grid{grid-template-columns:1fr}
+ .media-grid,.pb-hot-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+ .hero-posters{gap:10px}
+ .claim-card{padding:20px}
+ .claim-pstep{font-size:12px}
+ .media-search{min-width:0}
+ .purchase-modes{flex-direction:column}
+}
+
+/* ===== protob2 fixes (2026-12-15): override legacy/light rules on public pages ===== */
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card,.site-header,.site-footer,#modal-root,#toast-root),
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card,.site-header,.site-footer,#modal-root,#toast-root) *{font-family:var(--pb-font)!important}
+/* plans fixed 3 cols */
+.plans-page .products{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+@media(max-width:760px){.plans-page .products{grid-template-columns:1fr!important}}
+/* filter selected contrast */
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.segmented,.media-filters) button:is(.active,.is-active,[aria-pressed=true]),
+#modal-root .purchase-modes button[aria-pressed=true]{background:var(--pb-grad)!important;border-color:var(--pb-gold)!important;color:var(--pb-btn-tx)!important;font-weight:700!important}
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.segmented,.media-filters) button,
+#modal-root .purchase-modes button{background:var(--pb-card)!important;color:var(--pb-mut)!important;border:1px solid var(--pb-line)!important}
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.segmented,.media-filters) button:hover,
+#modal-root .purchase-modes button:hover{color:var(--pb-tx)!important;border-color:var(--pb-gold)!important}
+/* badges/pills no cream */
+body:has(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.pill,.badge,.product-tag,.purchase-notice-tag){background:var(--pb-card2)!important;color:var(--pb-gold2)!important;border:1px solid var(--pb-line)!important}
+body:has(.storefront-page,.plans-page) :is(.product-tag,.purchase-notice-tag){background:var(--pb-grad)!important;color:var(--pb-btn-tx)!important;border-color:var(--pb-gold)!important}
+body:has(.plans-page) .pill.managed{color:var(--pb-mut)!important}
+/* toast horizontal */
+#toast-root{position:fixed!important;left:50%!important;right:auto!important;bottom:28px!important;transform:translateX(-50%)!important;z-index:300!important;width:max-content!important;max-width:min(92vw,560px)!important;pointer-events:none}
+#toast-root .toast{display:block!important;width:auto!important;min-width:min(280px,88vw)!important;max-width:min(92vw,560px)!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;text-align:center!important;background:#17171d!important;color:var(--pb-tx)!important;border:1px solid var(--pb-gold)!important;border-radius:999px!important;padding:13px 22px!important;line-height:1.5!important}
+/* guide toc numbers inside chips + faq indicator */
+.guide-page .guide-toc{overflow:visible!important}
+.guide-page .guide-toc ol{display:flex!important;flex-wrap:wrap!important;gap:10px!important;overflow:visible!important}
+.guide-page .guide-toc li a{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:8px 16px 8px 14px!important;overflow:visible!important;white-space:nowrap}
+.guide-page .guide-toc li a::before{content:counter(guide-toc,decimal-leading-zero)!important;color:var(--pb-gold2)!important;font-size:11px!important;font-weight:700;flex-shrink:0}
+.guide-page :is(.guide-faq,.guide-section) details summary{display:flex!important;align-items:center;justify-content:space-between;gap:14px}
+.guide-page :is(.guide-faq,.guide-section) details summary::after{content:"+";color:var(--pb-gold2);font-size:20px;font-weight:700;line-height:1;flex-shrink:0}
+.guide-page :is(.guide-faq,.guide-section) details[open] summary::after{content:"−"}
+.guide-page :is(.guide-faq,.guide-section) details summary::-webkit-details-marker{display:none}
+/* modal clipping + labels */
+#modal-root .modal{overflow-x:hidden!important;box-sizing:border-box}
+#modal-root .order-summary{flex-wrap:wrap;overflow:visible}
+#modal-root .order-summary strong{white-space:nowrap;overflow:visible;padding-right:2px}
+#modal-root .field>span,#modal-root .field-label{color:var(--pb-tx)!important}
+#modal-root :is(input,textarea,select){background:var(--pb-bg2)!important;color:var(--pb-tx)!important;border:1px solid var(--pb-line)!important}
+#modal-root .purchase-modes{background:transparent!important}
+/* logo gold + clear buttons */
+.site-header .brand-logo{border:1px solid var(--pb-gold)!important;background:var(--pb-grad)!important;filter:sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.05) contrast(1.05)!important}
+.library-page .library-search-clear,.discover-page .discovery-search-clear{color:var(--pb-gold2)!important;background:transparent!important}
+.library-page .library-search-clear:hover,.discover-page .discovery-search-clear:hover{color:var(--pb-tx)!important}
+/* hero empty placeholder grid */
+.hero-posters-empty{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:16px!important;min-height:0!important;border:none!important;background:none!important;place-items:stretch!important}
+.hero-posters-empty .carousel-loading{grid-column:1/-1;text-align:center;color:var(--pb-mut);font-size:13px}
+
+
+/* ===== protob3 (2026-12-15): serif-feel + plans single-column root fixes =====
+   Serif: no serif stack existed; stack led with Segoe UI (no CJK) so Windows
+   fell back poorly, and guide/hero body was 12-13px thin. CJK-first stack
+   above + explicit body text below.
+   Plans: styles.css @media(min-width:1050px) .product{grid-column:span 2}
+   (6-col scheme); protob2 forced container to 3 cols but cards still span 2,
+   so 2 cards each wrapped to own row. Reset card span. */
+html,body{font-family:var(--pb-font)}
+body:has(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(p,li,td,th,details,summary,span,div,a,button,input,select,textarea,label,small,strong){font-family:var(--pb-font)!important}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(p,li,td){font-size:15px;line-height:1.75;font-weight:400}
+.guide-page .guide-section p,.guide-page .guide-heading>p,.guide-page .guide-callout p,.guide-page .guide-table{font-size:15px!important;line-height:1.75!important}
+.storefront-page .hero-copy{font-size:15px!important;line-height:1.75!important}
+.plans-page .products>.product,.storefront-page .products>.product{grid-column:auto!important;width:auto!important}
+@media(max-width:760px){.plans-page .products{grid-template-columns:1fr!important}}
+
+/* ===== protob-red (2026-12-15): back to prototype B red+gold =====
+   Primary red #e50914 (buttons/selected/highlight/focus), secondary gold
+   #f5c518 (badges/stats/recommend/code accents). Structure/font/layout
+   unchanged from protob3. --pb-gold is the primary-accent slot used
+   throughout protob layers, remapped to red; --pb-gold2 stays gold. */
+:root{--pb-gold:#e50914;--pb-gold2:#f5c518;--pb-grad:#e50914;--pb-btn-tx:#fff}
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card),
+:root[data-theme=light] body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card){
+ --gold:#e50914;--gold-strong:#f6121d;--green:#a1a1aa}
+::selection{background:#e50914;color:#fff}
+/* nav current page + user center: red coordination */
+.site-nav a.active{color:#fff!important;background:rgba(229,9,20,.14)!important;border-color:#e50914!important;font-weight:700}
+.site-nav .user-center-link,.site-nav .user-center-pending{border-color:#e50914!important;color:#fff!important;background:var(--pb-card)!important}
+.site-nav .user-center-link:hover,.site-nav .user-center-pending:hover{background:#e50914!important;color:#fff!important}
+/* recommend / notice tags: gold accent, dark text */
+body:has(.storefront-page,.plans-page) :is(.product-tag,.purchase-notice-tag){background:#f5c518!important;color:#171205!important;border-color:#f5c518!important}
+.product-hot{border-color:#f5c518!important}
+/* claim progress: red current/done */
+.claim-pstep.current{color:#fff!important}
+.claim-pstep.current i{border:2px solid #e50914!important;color:#fff!important;background:rgba(229,9,20,.14)!important}
+.claim-pstep.done i{background:#e50914!important;color:#fff!important;border-color:#e50914!important}
+/* links red-readable, toast red border */
+.text-link{color:#ff4d55!important}
+.purchase-notice-inline a{color:#ff4d55!important}
+#toast-root .toast{border-color:#e50914!important}
+/* logo: keep gold-tinted uploaded mark, gold border, neutral bg */
+.site-header .brand-logo{border:1px solid #f5c518!important;background:var(--pb-card)!important}
+.site-header .brand-mark-bj{background:#e50914!important;color:#fff!important}
+/* neutralise brown-gold placeholder/callout tints */
+.pb-poster{background:linear-gradient(160deg,#23232c,#141419)!important}
+.hero-posters-empty{background:none!important}
+.callout{color:var(--pb-tx)!important}
+.callout.success{border-color:#f5c518!important}
+
+/* ===== protob-red2: fix red/gold residuals =====
+   Root cause: --gold redefined gold inside page scope (line ~45) beats
+   body-level red; storefront.css home-actions btn-primary uses var(--gold). */
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .btn-primary,
+body:has(.storefront-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) :is(.modal,.subscription-dialog) .btn-primary,
+.storefront-page .home-actions .btn-primary{
+ background:#e50914!important;color:#fff!important;border-color:#e50914!important}
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page,.claim-card) .btn-primary:hover:not(:disabled),
+.storefront-page .home-actions .btn-primary:hover{background:#f6121d!important;color:#fff!important}
+.storefront-page .home-hero-copy h1 span,.home-hero-copy h1 span{
+ background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#e50914!important}
+/* eyebrow + stats stay gold */
+:is(.storefront-page,.plans-page,.library-page,.discover-page,.guide-page,.status-page) .eyebrow{color:#f5c518!important}
+.pb-stats b{color:#f5c518!important}
+/* recommend card: red button, gold tag/border/price kept */
+.product-hot .btn-primary{background:#e50914!important;color:#fff!important}
+.product-hot{border-color:#f5c518!important}
+.product-hot .price .currency{color:#f5c518!important}
+/* badge overlap: reserve room for absolute recommend tag */
+.product-hot .product-top{padding-right:72px}
+.product-tag{top:14px;right:14px;z-index:2}
+/* footer attribution: text-only state fell into 40px grid column -> vertical.
+   Force horizontal flex full width (also fine with TMDB logo). */
+.storefront-page .home-footer{width:100%}
+.storefront-page .home-attribution{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px;width:100%;max-width:100%;box-sizing:border-box;font-size:12.5px;line-height:1.6;padding:10px 0 26px;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.storefront-page .home-attribution>:is(span,small){min-width:0}
+.site-footer{flex-wrap:wrap;width:100%;box-sizing:border-box}
